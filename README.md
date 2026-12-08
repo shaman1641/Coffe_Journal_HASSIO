@@ -6,6 +6,8 @@
 ![License](https://img.shields.io/badge/License-Apache_2.0-green)
 ![Version](https://img.shields.io/badge/Version-1.0.0-orange)
 
+Создано с использованием AI
+
 ## ✨ Возможности
 
 - 📝 **Форма ввода** на дашборде для быстрого сохранения рецепта
