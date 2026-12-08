@@ -25,7 +25,7 @@
 1. Убедитесь, что [HACS](https://hacs.xyz/) установлен
 2. Перейдите в **HACS → Интеграции**
 3. Нажмите **⋮ → Custom repositories**
-4. Добавьте URL вашего репозитория: `https://github.com/ВАШ_НИК/coffee_journal`
+4. Добавьте URL вашего репозитория: `https://github.com/shaman1641/Coffe_Journal_HASSIO`
 5. Выберите категорию **Integration**
 6. Найдите **Coffee Journal** в списке и нажмите **Install**
 7. Перезагрузите Home Assistant
