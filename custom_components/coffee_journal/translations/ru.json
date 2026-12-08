@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Coffee Journal",
+        "description": "Нажмите 'Отправить' для установки Coffee Journal",
+        "data": {}
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Кофейный журнал уже установлен. Можно иметь только один экземпляр."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Coffee Journal Настройки",
+        "description": "Настройки Coffee Journal",
+        "data": {}
+      }
+    }
+  }
+}

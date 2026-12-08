@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Coffee Journal",
+        "description": "Click 'Submit' to install Coffee Journal",
+        "data": {}
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "The coffee magazine is already installed. You can have only one instance."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Coffee Journal Options",
+        "description": "Coffee Journal Settings",
+        "data": {}
+      }
+    }
+  }
+}

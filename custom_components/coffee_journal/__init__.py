@@ -4,6 +4,7 @@ import json
 import datetime
 import logging
 from homeassistant.core import HomeAssistant
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers import config_validation as cv
 import voluptuous as vol
 
@@ -20,8 +21,14 @@ SAVE_RECIPE_SCHEMA = vol.Schema({
     vol.Optional("comment", default=""): cv.string,
 })
 
+
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
-    """Настройка интеграции."""
+    """Настройка интеграции через YAML (опционально)."""
+    return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Настройка интеграции через UI."""
     
     # Создаём папку для журнала
     journal_path = "/config/coffee_journal.md"
@@ -67,6 +74,13 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     hass.services.async_register(DOMAIN, "save_recipe", save_recipe_service, schema=SAVE_RECIPE_SCHEMA)
     
     return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Выгрузка интеграции."""
+    hass.services.async_remove(DOMAIN, "save_recipe")
+    return True
+
 
 async def _create_helpers(hass: HomeAssistant):
     """Создать необходимые helper-ы."""
@@ -128,6 +142,7 @@ async def _create_helpers(hass: HomeAssistant):
                 _LOGGER.info(f"Helper {entity_id} will be created on next reload")
             except Exception as e:
                 _LOGGER.error(f"Failed to create {entity_id}: {e}")
+
 
 async def _create_dashboard(hass: HomeAssistant):
     """Создать дашборд Coffee Journal."""
