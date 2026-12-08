@@ -1,7 +1,6 @@
 """Config flow for Coffee Journal integration."""
 import logging
 from homeassistant import config_entries
-from homeassistant.core import callback
 import voluptuous as vol
 
 _LOGGER = logging.getLogger(__name__)
@@ -25,21 +24,23 @@ class CoffeeJournalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema({}),
+            description_placeholders={
+                "info": "Интеграция автоматически создаст журнал, сенсоры и дашборд."
+            },
         )
 
     @staticmethod
-    @callback
     def async_get_options_flow(config_entry):
         """Get the options flow for this handler."""
-        return CoffeeJournalOptionsFlow(config_entry)
+        return CoffeeJournalOptionsFlow()
 
 
 class CoffeeJournalOptionsFlow(config_entries.OptionsFlow):
-    """Handle Coffee Journal options."""
+    """Handle Coffee Journal options.
 
-    def __init__(self, config_entry):
-        """Initialize options flow."""
-        self.config_entry = config_entry
+    ВАЖНО: в HA 2026.12 config_entry — read-only property.
+    НЕ делаем self.config_entry = config_entry!
+    """
 
     async def async_step_init(self, user_input=None):
         """Manage the options."""
@@ -49,4 +50,7 @@ class CoffeeJournalOptionsFlow(config_entries.OptionsFlow):
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema({}),
+            description_placeholders={
+                "info": "Настройки Coffee Journal."
+            },
         )
