@@ -1,0 +1,11 @@
+{
+  "domain": "coffee_journal",
+  "name": "Coffee Journal",
+  "version": "1.0.0",
+  "documentation": "https://github.com/shaman1641/Coffe_Journal_HASSIO",
+  "dependencies": [],
+  "codeowners": [],
+  "requirements": [],
+  "iot_class": "local_push",
+  "config_flow": false
+}

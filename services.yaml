@@ -1,0 +1,53 @@
+save_recipe:
+  name: Save Coffee Recipe
+  description: Save a coffee recipe to the journal
+  fields:
+    bean:
+      name: Bean Name
+      description: Name of the coffee bean
+      example: "Ethiopia Yirgacheffe"
+      required: true
+      selector:
+        text:
+    method:
+      name: Brewing Method
+      description: Method of preparation
+      example: "V60"
+      required: true
+      selector:
+        text:
+    grind:
+      name: Grind Size
+      description: Grind size description
+      example: "Medium-Fine"
+      required: true
+      selector:
+        text:
+    water:
+      name: Water (grams)
+      description: Amount of water in grams
+      example: 250
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1000
+          step: 1
+    beans:
+      name: Beans (grams)
+      description: Amount of coffee beans in grams
+      example: 15
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 0.1
+    comment:
+      name: Comment
+      description: Additional notes
+      example: "Great fruity notes"
+      required: false
+      selector:
+        text:
+          multiline: true
