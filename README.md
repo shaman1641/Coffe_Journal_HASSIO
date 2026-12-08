@@ -4,7 +4,7 @@
 
 ![Coffee Journal](https://img.shields.io/badge/Home_Assistant-Custom_Integration-blue?logo=homeassistant)
 ![License](https://img.shields.io/badge/License-Apache_2.0-green)
-![Version](https://img.shields.io/badge/Version-1.0.0-orange)
+![Version](https://img.shields.io/badge/Version-1.2.0-orange)
 
 Создано с использованием AI
 
