@@ -145,75 +145,91 @@ async def _create_helpers(hass: HomeAssistant):
 
 
 async def _create_dashboard(hass: HomeAssistant):
-    """Создать дашборд Coffee Journal."""
+    """Создать дашборд Coffee Journal через Store API."""
+    from homeassistant.helpers.storage import Store
+    # Полная конфигурация дашборда с карточками
     dashboard_config = {
-        "title": "Coffee Journal",
+        "mode": "storage",
         "icon": "mdi:coffee-maker",
+        "title": "Coffee Journal",
         "show_in_sidebar": True,
         "require_admin": False,
-        "mode": "storage",
+        "filename": "lovelace_coffee_journal",
         "views": [
             {
                 "title": "Coffee",
                 "path": "coffee",
                 "cards": [
                     {
-                        "type": "vertical-stack",
-                        "cards": [
-                            {
-                                "type": "heading",
-                                "heading": "Coffee Preparation",
-                                "icon": "mdi:coffee-maker",
-                                "icon_color": "brown"
-                            },
-                            {
-                                "type": "entities",
-                                "entities": [
-                                    {"entity": "input_text.coffee_bean", "name": "Bean Name", "icon": "mdi:bean"},
-                                    {"entity": "input_select.coffee_method", "name": "Method", "icon": "mdi:coffee"},
-                                    {"entity": "input_text.coffee_grind", "name": "Grind", "icon": "mdi:grain"},
-                                    {"entity": "input_number.coffee_beans", "name": "Beans (g)", "icon": "mdi:weight-gram"},
-                                    {"entity": "input_number.coffee_water", "name": "Water (g)", "icon": "mdi:water"},
-                                    {"entity": "input_text.coffee_comment", "name": "Comment", "icon": "mdi:comment-text-outline"}
-                                ]
-                            },
-                            {
-                                "type": "button",
-                                "name": "Save Recipe",
-                                "icon": "mdi:content-save-check",
-                                "tap_action": {
-                                    "action": "call-service",
-                                    "service": "coffee_journal.save_recipe",
-                                    "data": {
-                                        "bean": "{{ states('input_text.coffee_bean') }}",
-                                        "method": "{{ states('input_select.coffee_method') }}",
-                                        "grind": "{{ states('input_text.coffee_grind') }}",
-                                        "water": "{{ states('input_number.coffee_water') }}",
-                                        "beans": "{{ states('input_number.coffee_beans') }}",
-                                        "comment": "{{ states('input_text.coffee_comment') }}"
-                                    }
-                                },
-                                "color": "green"
-                            },
-                            {
-                                "type": "markdown",
-                                "title": "Last Recipe",
-                                "content": "{{ states('input_text.coffee_last_recipe') }}"
-                            },
-                            {
-                                "type": "markdown",
-                                "title": "Full Journal",
-                                "content": "{{ states('sensor.coffee_journal') }}",
-                                "card_mod": {
-                                    "style": "ha-card { max-height: 600px; overflow-y: auto; }"
-                                }
-                            }
+                        "type": "heading",
+                        "heading": "Coffee Preparation",
+                        "icon": "mdi:coffee-maker",
+                        "icon_color": "brown"
+                    },
+                    {
+                        "type": "entities",
+                        "entities": [
+                            {"entity": "input_text.coffee_bean", "name": "Bean Name", "icon": "mdi:bean"},
+                            {"entity": "input_select.coffee_method", "name": "Method", "icon": "mdi:coffee"},
+                            {"entity": "input_text.coffee_grind", "name": "Grind", "icon": "mdi:grain"},
+                            {"entity": "input_number.coffee_beans", "name": "Beans (g)", "icon": "mdi:weight-gram"},
+                            {"entity": "input_number.coffee_water", "name": "Water (g)", "icon": "mdi:water"},
+                            {"entity": "input_text.coffee_comment", "name": "Comment", "icon": "mdi:comment-text-outline"}
                         ]
+                    },
+                    {
+                        "type": "button",
+                        "name": "Save Recipe",
+                        "icon": "mdi:content-save-check",
+                        "tap_action": {
+                            "action": "call-service",
+                            "service": "coffee_journal.save_recipe",
+                            "data": {
+                                "bean": "{{ states('input_text.coffee_bean') }}",
+                                "method": "{{ states('input_select.coffee_method') }}",
+                                "grind": "{{ states('input_text.coffee_grind') }}",
+                                "water": "{{ states('input_number.coffee_water') }}",
+                                "beans": "{{ states('input_number.coffee_beans') }}",
+                                "comment": "{{ states('input_text.coffee_comment') }}"
+                            }
+                        },
+                        "color": "green"
+                    },
+                    {
+                        "type": "markdown",
+                        "title": "Last Recipe",
+                        "content": "{{ states('input_text.coffee_last_recipe') }}"
+                    },
+                    {
+                        "type": "markdown",
+                        "title": "Full Journal",
+                        "content": "{{ states('sensor.coffee_journal') }}"
                     }
                 ]
             }
         ]
     }
+    
+    try:
+        store = Store(hass, 1, "lovelace_dashboards")
+        data = await store.async_load()
+        
+        if data is None:
+            data = {"dashboards": {}}
+        
+        if "dashboards" not in data:
+            data["dashboards"] = {}
+        
+        # Проверяем, существует ли уже дашборд
+        if "coffee-journal" not in data["dashboards"]:
+            data["dashboards"]["coffee-journal"] = dashboard_config
+            await store.async_save(data)
+            _LOGGER.info("Coffee Journal dashboard created successfully")
+        else:
+            _LOGGER.info("Coffee Journal dashboard already exists")
+            
+    except Exception as e:
+        _LOGGER.error(f"Failed to create dashboard: {e}")
     
     # Сохраняем дашборд
     dashboard_path = "/config/.storage/lovelace_dashboards"
