@@ -2,14 +2,23 @@
 import os
 import logging
 from homeassistant.components.sensor import SensorEntity
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.config_entries import ConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
 DOMAIN = "coffee_journal"
-JOURNAL_PATH = "/config/coffee_journal.md"
+DEFAULT_PATH = "/config/coffee_journal.md"
+DEFAULT_METHODS = ["V60", "Espresso", "AeroPress", "Turka", "French Press", "Chemex"]
+
+
+def _journal_path(hass) -> str:
+    return hass.data.get(DOMAIN, {}).get("journal_path", DEFAULT_PATH)
+
+
+def _methods(hass) -> list:
+    return hass.data.get(DOMAIN, {}).get("methods", DEFAULT_METHODS)
 
 
 async def async_setup_entry(
@@ -17,63 +26,75 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ):
-    """Set up coffee journal sensors."""
     async_add_entities([
         CoffeeJournalSensor(hass),
         CoffeeLastRecipeSensor(hass),
-    ])
+        CoffeeSettingsSensor(hass),
+    ], update_before_add=True)
 
 
 class CoffeeJournalSensor(SensorEntity):
-    """Сенсор с полным содержимым журнала."""
+    """Полный журнал — в attributes (state ограничен 255 символами)."""
 
     _attr_name = "Coffee Journal"
     _attr_icon = "mdi:book-open-variant"
-    _attr_entity_registry_enabled_default = True
 
-    def __init__(self, hass: HomeAssistant):
+    def __init__(self, hass):
         self._hass = hass
         self._attr_unique_id = f"{DOMAIN}_journal"
-        self._journal_content = ""
+        self._content = ""
 
     @property
     def native_value(self):
-        return self._journal_content
+        # Короткий state: количество рецептов (лимит 255 не нарушаем)
+        return self._content.count("### ")
+
+    @property
+    def extra_state_attributes(self):
+        return {"journal": self._content or "Журнал пуст"}
 
     async def async_update(self):
-        """Асинхронное чтение файла через executor."""
-        try:
-            content = await self._hass.async_add_executor_job(self._read_journal)
-            self._journal_content = content
-        except Exception as e:
-            _LOGGER.error(f"Failed to read journal: {e}")
+        self._content = await self._hass.async_add_executor_job(self._read)
 
-    def _read_journal(self) -> str:
-        """Синхронное чтение (вызывается в executor)."""
-        if os.path.exists(JOURNAL_PATH):
-            with open(JOURNAL_PATH, "r", encoding="utf-8") as f:
+    def _read(self) -> str:
+        path = _journal_path(self._hass)
+        if os.path.exists(path):
+            with open(path, "r", encoding="utf-8") as f:
                 return f.read()
-        return "Журнал пуст"
+        return ""
 
 
 class CoffeeLastRecipeSensor(SensorEntity):
-    """Сенсор с последним сохранённым рецептом."""
+    """Последний рецепт читается напрямую из hass.data — всегда свежий."""
 
     _attr_name = "Coffee Last Recipe"
     _attr_icon = "mdi:coffee-maker"
-    _attr_entity_registry_enabled_default = True
 
-    def __init__(self, hass: HomeAssistant):
+    def __init__(self, hass):
         self._hass = hass
         self._attr_unique_id = f"{DOMAIN}_last_recipe"
-        self._last_recipe = "Ещё нет рецептов"
 
     @property
     def native_value(self):
-        return self._last_recipe
+        val = self._hass.data.get(DOMAIN, {}).get("last_recipe", "Ещё нет рецептов")
+        # На всякий случай режем state до 255 (обычно и так короче)
+        return val[:255] if val else "Ещё нет рецептов"
 
-    @callback
-    def update_last_recipe(self, recipe: str):
-        """Обновить последний рецепт (вызывается из сервиса)."""
-        self._last_recipe = recipe
-        self.async_write_ha_state()
+
+class CoffeeSettingsSensor(SensorEntity):
+    """Сенсор настроек: путь в state, методы в attributes."""
+
+    _attr_name = "Coffee Journal Settings"
+    _attr_icon = "mdi:cog"
+
+    def __init__(self, hass):
+        self._hass = hass
+        self._attr_unique_id = f"{DOMAIN}_settings"
+
+    @property
+    def native_value(self):
+        return _journal_path(self._hass)
+
+    @property
+    def extra_state_attributes(self):
+        return {"methods": _methods(self._hass)}
